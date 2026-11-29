@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sessionId": "s-perm",
+  "projectDir": "C:\\Users\\user\\Projects\\demo ñ",
+  "projectName": "demo ñ",
+  "cwd": "C:\\Users\\user\\Projects\\demo ñ\\src",
+  "sessionTitle": null,
+  "model": "claude-opus-5-5",
+  "permissionMode": "default",
+  "state": "needs_permission",
+  "reason": "Bash",
+  "tool": "Bash",
+  "message": "Claude needs your permission to use Bash: npm test",
+  "lastAssistantMessage": "Running the tests… 🚀",
+  "lastEvent": "PermissionRequest",
+  "promptId": "550e8400-e29b-41d4-a716-446655440000",
+  "createdAt": "2026-11-20T14:02:11.1200000Z",
+  "updatedAt": "2026-11-20T14:07:43.9812345Z",
+  "backgroundTasks": 0,
+  "host": {
+    "termProgram": "vscode",
+    "windowId": "3f2b9c1e6a4d4e8f9b1a7c5d2e0f8a61",
+    "claudePid": 1234,
+    "claudeStartedAt": "2026-11-20T14:02:10.8000000Z",
+    "parentPid": 5678,
+    "futureKey": "kept"
+  },
+  "futureField": { "nested": true }
+}

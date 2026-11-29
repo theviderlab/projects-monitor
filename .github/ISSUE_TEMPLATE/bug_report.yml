@@ -1,0 +1,92 @@
+name: Bug report
+description: Something doesn't work as the README says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Run **Projects Monitor: Check Setup** first: it often
+        explains the problem, and its report is the most useful thing you can paste here.
+        For a security problem, don't open an issue: use the
+        [private report](https://github.com/theviderlab/projects-monitor/security/advisories/new).
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open two Claude Code sessions in different windows
+        2. ...
+    validations:
+      required: false
+
+  - type: input
+    id: extension-version
+    attributes:
+      label: Projects Monitor version
+      description: Extensions view, or the first line of the Check Setup report.
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: claude-code-version
+    attributes:
+      label: Claude Code version
+      description: "`claude --version`, or the Claude Code extension's version."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: claude-code-client
+    attributes:
+      label: How you run Claude Code
+      multiple: true
+      options:
+        - Claude Code extension for VS Code
+        - CLI in the VS Code terminal
+        - CLI in another terminal
+        - Other (say which in the description)
+    validations:
+      required: true
+
+  - type: textarea
+    id: check-setup
+    attributes:
+      label: Check Setup report
+      description: >-
+        Run **Projects Monitor: Check Setup** and paste the whole report from the
+        *Projects Monitor* output channel. Your user folder already appears as `~`.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: debug-log
+    attributes:
+      label: Reporter debug log (optional)
+      description: >-
+        If sessions don't appear or don't change state: set `PROJECTS_MONITOR_DEBUG=1`,
+        reproduce, and paste the relevant lines of
+        `%USERPROFILE%\.claude\projects-monitor\logs\reporter.log` (see *Debug log* in the
+        README). It never contains prompts, but it can contain paths: replace your user
+        folder with `~` before pasting.
+      render: text
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Windows and VS Code versions (if Check Setup couldn't run)
+      placeholder: Windows 11 24H2, VS Code 1.106 (or Cursor, Windsurf, VSCodium...)
+    validations:
+      required: false

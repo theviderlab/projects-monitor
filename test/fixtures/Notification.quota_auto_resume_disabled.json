@@ -1,0 +1,8 @@
+{
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "transcript_path": "C:\\Users\\user\\.claude\\projects\\C--Users-user-Projects-demo\\00000000-0000-4000-8000-000000000001.jsonl",
+    "cwd": "C:\\Users\\user\\Projects\\demo ñ",
+    "hook_event_name": "Notification",
+    "message": "Auto-resume is off. Send a message to continue.",
+    "notification_type": "quota_auto_resume_disabled"
+}

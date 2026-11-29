@@ -1,0 +1,70 @@
+# CI (D66): types, unit tests, reporter tests and packaging on every push to main and every
+# pull request. Calls npm and the scripts directly: GNU make is a local convenience only.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install devDependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npx tsc -p . --noEmit
+
+      - name: Unit tests
+        run: npm test
+
+      # Windows PowerShell 5.1, the same one the hooks run (architecture.md 5).
+      - name: Reporter tests
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-reporter.ps1
+
+      - name: Package
+        run: npm run package
+
+      # Acceptance criterion 3 (roadmap): the .vsix carries only what the extension needs
+      # at runtime. A new packaged file has to be added here on purpose.
+      - name: Check package contents
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $allowed = '^extension/(changelog\.md|LICENSE\.txt|package\.json|package\.nls\.json|readme\.md|scripts/(reporter|alert)\.ps1|media/(icon\.png|[\w-]+\.svg|walkthrough/[\w-]+\.md)|out/src/[\w/]+\.js)$'
+          $denied = '^extension/out/src/core/release\.js$'
+          $bad = @()
+          foreach ($vsix in Get-ChildItem out/*.vsix) {
+            $zip = [IO.Compression.ZipFile]::OpenRead($vsix.FullName)
+            try {
+              $files = $zip.Entries | Where-Object { $_.FullName -like 'extension/*' -and $_.Name } | ForEach-Object FullName
+              $bad += $files | Where-Object { $_ -notmatch $allowed -or $_ -match $denied } | ForEach-Object { "$($vsix.Name): $_" }
+              Write-Output "$($vsix.Name): $($files.Count) files"
+            } finally { $zip.Dispose() }
+          }
+          if ($bad) { $bad | ForEach-Object { Write-Output "::error::Unexpected file in package: $_" }; exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: out/*.vsix
+          if-no-files-found: error

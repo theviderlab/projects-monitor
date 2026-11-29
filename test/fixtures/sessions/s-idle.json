@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "sessionId": "s-idle",
+  "projectDir": "C:\\Users\\user\\Projects\\demo ñ\\",
+  "projectName": "demo ñ",
+  "cwd": "C:\\Users\\user\\Projects\\demo ñ",
+  "state": "idle",
+  "lastAssistantMessage": "Done: the tests pass.",
+  "lastEvent": "Stop",
+  "createdAt": "2026-11-20T13:00:00.0000000Z",
+  "updatedAt": "2026-11-20T14:05:00.0000000Z",
+  "backgroundTasks": 2,
+  "host": { "claudePid": 2222, "claudeStartedAt": "2026-11-20T13:00:00.0000000Z", "parentPid": 5678 }
+}

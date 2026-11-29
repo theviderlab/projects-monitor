@@ -1,0 +1,616 @@
+{
+  "name": "projects-monitor",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "theviderlab",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1E3A5F",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/theviderlab/projects-monitor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/theviderlab/projects-monitor/issues"
+  },
+  "homepage": "https://github.com/theviderlab/projects-monitor#readme",
+  "keywords": [
+    "claude",
+    "claude code",
+    "ai agents",
+    "sessions",
+    "notifications",
+    "multi-window",
+    "hooks",
+    "time tracking"
+  ],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "AI",
+    "Visualization",
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "main": "./out/src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "projects-monitor",
+          "title": "%viewContainer.title%",
+          "icon": "media/projects-monitor.svg"
+        }
+      ]
+    },
+    "views": {
+      "projects-monitor": [
+        {
+          "id": "projectsMonitor.sessions",
+          "name": "%view.sessions%"
+        }
+      ]
+    },
+    "walkthroughs": [
+      {
+        "id": "projectsMonitor.setup",
+        "title": "%walkthrough.title%",
+        "description": "%walkthrough.description%",
+        "steps": [
+          {
+            "id": "installClaudeCode",
+            "title": "%walkthrough.installClaudeCode.title%",
+            "description": "%walkthrough.installClaudeCode.description%",
+            "media": { "markdown": "media/walkthrough/claude-code.md" },
+            "completionEvents": ["onContext:projectsMonitor.claudeCodeFound"]
+          },
+          {
+            "id": "installHooks",
+            "title": "%walkthrough.installHooks.title%",
+            "description": "%walkthrough.installHooks.description%",
+            "media": { "markdown": "media/walkthrough/hooks.md" },
+            "completionEvents": ["onContext:projectsMonitor.hooksInstalled"]
+          },
+          {
+            "id": "checkSetup",
+            "title": "%walkthrough.checkSetup.title%",
+            "description": "%walkthrough.checkSetup.description%",
+            "media": { "markdown": "media/walkthrough/check.md" },
+            "completionEvents": ["onCommand:projectsMonitor.checkSetup"]
+          },
+          {
+            "id": "startSession",
+            "title": "%walkthrough.startSession.title%",
+            "description": "%walkthrough.startSession.description%",
+            "media": { "markdown": "media/walkthrough/sessions.md" },
+            "completionEvents": ["onContext:projectsMonitor.hasSessions"]
+          },
+          {
+            "id": "workspacesFolder",
+            "title": "%walkthrough.workspacesFolder.title%",
+            "description": "%walkthrough.workspacesFolder.description%",
+            "media": { "markdown": "media/walkthrough/workspaces.md" },
+            "completionEvents": ["onSettingChanged:projectsMonitor.workspacesFolder"]
+          }
+        ]
+      }
+    ],
+    "viewsWelcome": [
+      {
+        "view": "projectsMonitor.sessions",
+        "contents": "%view.welcome.empty%"
+      },
+      {
+        "view": "projectsMonitor.sessions",
+        "contents": "%view.welcome.claudeMissing%",
+        "when": "projectsMonitor.claudeCodeMissing"
+      },
+      {
+        "view": "projectsMonitor.sessions",
+        "contents": "%view.welcome.installHooks%",
+        "when": "!projectsMonitor.hooksInstalled"
+      },
+      {
+        "view": "projectsMonitor.sessions",
+        "contents": "%view.welcome.hooksReady%",
+        "when": "projectsMonitor.hooksInstalled"
+      },
+      {
+        "view": "projectsMonitor.sessions",
+        "contents": "%view.welcome.workspaces%"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "projectsMonitor.openPanel",
+        "key": "ctrl+alt+m"
+      }
+    ],
+    "commands": [
+      {
+        "command": "projectsMonitor.refresh",
+        "title": "%command.refresh%",
+        "category": "%category%",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "projectsMonitor.openPanel",
+        "title": "%command.openPanel%",
+        "category": "%category%",
+        "icon": "$(list-selection)"
+      },
+      {
+        "command": "projectsMonitor.installHooks",
+        "title": "%command.installHooks%",
+        "category": "%category%"
+      },
+      {
+        "command": "projectsMonitor.uninstallHooks",
+        "title": "%command.uninstallHooks%",
+        "category": "%category%"
+      },
+      {
+        "command": "projectsMonitor.checkSetup",
+        "title": "%command.checkSetup%",
+        "category": "%category%"
+      },
+      {
+        "command": "projectsMonitor.showWalkthrough",
+        "title": "%command.showWalkthrough%",
+        "category": "%category%"
+      },
+      {
+        "command": "projectsMonitor.focusSession",
+        "title": "%command.focusSession%",
+        "category": "%category%",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "projectsMonitor.snoozeSession",
+        "title": "%command.snoozeSession%",
+        "category": "%category%",
+        "icon": "$(bell-slash)"
+      },
+      {
+        "command": "projectsMonitor.openProject",
+        "title": "%command.openProject%",
+        "category": "%category%",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "projectsMonitor.openProjectNewWindow",
+        "title": "%command.openProjectNewWindow%",
+        "category": "%category%",
+        "icon": "$(empty-window)"
+      },
+      {
+        "command": "projectsMonitor.openProjectHere",
+        "title": "%command.openProjectHere%",
+        "category": "%category%",
+        "icon": "$(window)"
+      },
+      {
+        "command": "projectsMonitor.revealWorkspacesFolder",
+        "title": "%command.revealWorkspacesFolder%",
+        "category": "%category%"
+      },
+      {
+        "command": "projectsMonitor.selectWorkspacesFolder",
+        "title": "%command.selectWorkspacesFolder%",
+        "category": "%category%"
+      },
+      {
+        "command": "projectsMonitor.dismissSession",
+        "title": "%command.dismissSession%",
+        "category": "%category%",
+        "icon": "$(close)"
+      },
+      {
+        "command": "projectsMonitor.clearEnded",
+        "title": "%command.clearEnded%",
+        "category": "%category%",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "projectsMonitor.togglePriority",
+        "title": "%command.togglePriority%",
+        "category": "%category%",
+        "icon": "$(star-empty)"
+      },
+      {
+        "command": "projectsMonitor.startTimer",
+        "title": "%command.startTimer%",
+        "category": "%category%",
+        "icon": {
+          "light": "media/play-light.svg",
+          "dark": "media/play-dark.svg"
+        }
+      },
+      {
+        "command": "projectsMonitor.stopTimer",
+        "title": "%command.stopTimer%",
+        "category": "%category%",
+        "icon": "$(debug-stop)",
+        "enablement": "projectsMonitor.timerRunning"
+      },
+      {
+        "command": "projectsMonitor.addTimeEntry",
+        "title": "%command.addTimeEntry%",
+        "category": "%category%",
+        "icon": "$(add)"
+      },
+      {
+        "command": "projectsMonitor.editTimeEntries",
+        "title": "%command.editTimeEntries%",
+        "category": "%category%",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "projectsMonitor.showTimeReport",
+        "title": "%command.showTimeReport%",
+        "category": "%category%",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "projectsMonitor.viewMenu.startTimer",
+        "title": "%command.startTimer%",
+        "category": "%category%"
+      },
+      {
+        "command": "projectsMonitor.viewMenu.stopTimer",
+        "title": "%command.stopTimer%",
+        "category": "%category%",
+        "enablement": "projectsMonitor.timerRunning"
+      },
+      {
+        "command": "projectsMonitor.viewMenu.addTimeEntry",
+        "title": "%command.addTimeEntry%",
+        "category": "%category%"
+      },
+      {
+        "command": "projectsMonitor.viewMenu.editTimeEntries",
+        "title": "%command.editTimeEntries%",
+        "category": "%category%"
+      },
+      {
+        "command": "projectsMonitor.viewMenu.showTimeReport",
+        "title": "%command.showTimeReport%",
+        "category": "%category%"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "projectsMonitor.openPanel",
+          "when": "view == projectsMonitor.sessions",
+          "group": "navigation@1"
+        },
+        {
+          "command": "projectsMonitor.refresh",
+          "when": "view == projectsMonitor.sessions",
+          "group": "navigation@2"
+        },
+        {
+          "command": "projectsMonitor.installHooks",
+          "when": "view == projectsMonitor.sessions",
+          "group": "hooks@1"
+        },
+        {
+          "command": "projectsMonitor.uninstallHooks",
+          "when": "view == projectsMonitor.sessions",
+          "group": "hooks@2"
+        },
+        {
+          "command": "projectsMonitor.checkSetup",
+          "when": "view == projectsMonitor.sessions",
+          "group": "hooks@3"
+        },
+        {
+          "command": "projectsMonitor.showWalkthrough",
+          "when": "view == projectsMonitor.sessions",
+          "group": "hooks@4"
+        },
+        {
+          "command": "projectsMonitor.openProject",
+          "when": "view == projectsMonitor.sessions",
+          "group": "catalog@1"
+        },
+        {
+          "command": "projectsMonitor.revealWorkspacesFolder",
+          "when": "view == projectsMonitor.sessions",
+          "group": "catalog@2"
+        },
+        {
+          "command": "projectsMonitor.selectWorkspacesFolder",
+          "when": "view == projectsMonitor.sessions",
+          "group": "catalog@3"
+        },
+        {
+          "command": "projectsMonitor.clearEnded",
+          "when": "view == projectsMonitor.sessions",
+          "group": "sessions@1"
+        },
+        {
+          "command": "projectsMonitor.viewMenu.startTimer",
+          "when": "view == projectsMonitor.sessions",
+          "group": "time@1"
+        },
+        {
+          "command": "projectsMonitor.viewMenu.stopTimer",
+          "when": "view == projectsMonitor.sessions && projectsMonitor.timerRunning",
+          "group": "time@1"
+        },
+        {
+          "command": "projectsMonitor.viewMenu.addTimeEntry",
+          "when": "view == projectsMonitor.sessions",
+          "group": "time@2"
+        },
+        {
+          "command": "projectsMonitor.viewMenu.editTimeEntries",
+          "when": "view == projectsMonitor.sessions",
+          "group": "time@3"
+        },
+        {
+          "command": "projectsMonitor.viewMenu.showTimeReport",
+          "when": "view == projectsMonitor.sessions",
+          "group": "time@4"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "projectsMonitor.snoozeSession",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(needsPermission|needsAnswer|error|stale)$/",
+          "group": "inline"
+        },
+        {
+          "command": "projectsMonitor.openProjectNewWindow",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.project(\\.timer)?$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "projectsMonitor.openProjectHere",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.project(\\.timer)?$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "projectsMonitor.openProject",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.project(\\.timer)?$/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "projectsMonitor.openProjectNewWindow",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.project(\\.timer)?$/",
+          "group": "navigation@2"
+        },
+        {
+          "command": "projectsMonitor.openProjectHere",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.project(\\.timer)?$/",
+          "group": "navigation@3"
+        },
+        {
+          "command": "projectsMonitor.focusSession",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(needsPermission|needsAnswer|error|stale|working|idle|ended)$/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "projectsMonitor.snoozeSession",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(needsPermission|needsAnswer|error|stale|working|idle|ended)$/",
+          "group": "navigation@2"
+        },
+        {
+          "command": "projectsMonitor.dismissSession",
+          "when": "view == projectsMonitor.sessions && viewItem == projectsMonitor.ended",
+          "group": "inline"
+        },
+        {
+          "command": "projectsMonitor.dismissSession",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(needsPermission|needsAnswer|error|stale|working|idle|ended)$/",
+          "group": "navigation@3"
+        },
+        {
+          "command": "projectsMonitor.togglePriority",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(project|folderGroup)(\\.timer)?$/",
+          "group": "priority@1"
+        },
+        {
+          "command": "projectsMonitor.startTimer",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(project|folderGroup)$/",
+          "group": "inline@3"
+        },
+        {
+          "command": "projectsMonitor.stopTimer",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(project|folderGroup)\\.timer$/",
+          "group": "inline@3"
+        },
+        {
+          "command": "projectsMonitor.startTimer",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(project|folderGroup)$/",
+          "group": "time@1"
+        },
+        {
+          "command": "projectsMonitor.stopTimer",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(project|folderGroup)\\.timer$/",
+          "group": "time@1"
+        },
+        {
+          "command": "projectsMonitor.addTimeEntry",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(project|folderGroup)(\\.timer)?$/",
+          "group": "time@2"
+        },
+        {
+          "command": "projectsMonitor.editTimeEntries",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(project|folderGroup)(\\.timer)?$/",
+          "group": "time@3"
+        },
+        {
+          "command": "projectsMonitor.showTimeReport",
+          "when": "view == projectsMonitor.sessions && viewItem =~ /^projectsMonitor\\.(project|folderGroup)(\\.timer)?$/",
+          "group": "time@4"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "projectsMonitor.focusSession",
+          "when": "false"
+        },
+        {
+          "command": "projectsMonitor.snoozeSession",
+          "when": "false"
+        },
+        {
+          "command": "projectsMonitor.dismissSession",
+          "when": "false"
+        },
+        {
+          "command": "projectsMonitor.viewMenu.startTimer",
+          "when": "false"
+        },
+        {
+          "command": "projectsMonitor.viewMenu.stopTimer",
+          "when": "false"
+        },
+        {
+          "command": "projectsMonitor.viewMenu.addTimeEntry",
+          "when": "false"
+        },
+        {
+          "command": "projectsMonitor.viewMenu.editTimeEntries",
+          "when": "false"
+        },
+        {
+          "command": "projectsMonitor.viewMenu.showTimeReport",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "%config.title%",
+      "properties": {
+        "projectsMonitor.workspacesFolder": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "%config.workspacesFolder%"
+        },
+        "projectsMonitor.pollInterval": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 500,
+          "description": "%config.pollInterval%"
+        },
+        "projectsMonitor.staleMinutes": {
+          "type": "number",
+          "default": 60,
+          "minimum": 1,
+          "description": "%config.staleMinutes%"
+        },
+        "projectsMonitor.retentionMinutes": {
+          "type": "number",
+          "default": 60,
+          "minimum": 0,
+          "description": "%config.retentionMinutes%"
+        },
+        "projectsMonitor.snoozeMinutes": {
+          "type": "number",
+          "default": 30,
+          "minimum": 1,
+          "description": "%config.snoozeMinutes%"
+        },
+        "projectsMonitor.notifyOn": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "needsPermission",
+              "needsAnswer",
+              "error"
+            ]
+          },
+          "uniqueItems": true,
+          "default": [
+            "needsPermission",
+            "needsAnswer",
+            "error"
+          ],
+          "description": "%config.notifyOn%"
+        },
+        "projectsMonitor.toast": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.toast%"
+        },
+        "projectsMonitor.priorityProjects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "default": [],
+          "scope": "application",
+          "markdownDescription": "%config.priorityProjects%"
+        },
+        "projectsMonitor.priorityNotifyOnFinish": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "%config.priorityNotifyOnFinish%"
+        },
+        "projectsMonitor.prioritySound": {
+          "type": "string",
+          "default": "%WINDIR%\\Media\\Windows Notify System Generic.wav",
+          "scope": "application",
+          "markdownDescription": "%config.prioritySound%"
+        },
+        "projectsMonitor.focusTracking": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "%config.focusTracking%"
+        },
+        "projectsMonitor.focusIdleMinutes": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "scope": "application",
+          "markdownDescription": "%config.focusIdleMinutes%"
+        },
+        "projectsMonitor.timeRetentionDays": {
+          "type": "number",
+          "default": 400,
+          "minimum": 0,
+          "scope": "application",
+          "markdownDescription": "%config.timeRetentionDays%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "watch": "tsc -p . --watch",
+    "test": "tsc -p . && node --test \"out/test/unit/**/*.test.js\"",
+    "package": "tsc -p . && vsce package --target win32-x64 -o out/projects-monitor-win32-x64.vsix && vsce package --target win32-arm64 -o out/projects-monitor-win32-arm64.vsix",
+    "vscode:uninstall": "node ./out/src/uninstall.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "~5.9.3"
+  }
+}

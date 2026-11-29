@@ -1,0 +1,24 @@
+# Dependabot (D66): monthly, one grouped PR per ecosystem.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      dev-dependencies:
+        patterns: ["*"]
+    ignore:
+      # Pinned to engines.vscode so the compiler rejects newer API (D60).
+      - dependency-name: "@types/vscode"
+      # Follows the Node.js major used for development and CI (24).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

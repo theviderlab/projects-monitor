@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "sessionId": "s-working",
+  "projectDir": "C:\\Users\\user\\Projects\\alpha",
+  "projectName": "alpha",
+  "state": "working",
+  "lastEvent": "UserPromptSubmit",
+  "updatedAt": "2026-11-20T14:06:00.0000000Z",
+  "backgroundTasks": 0,
+  "host": { "claudePid": 3333 }
+}
