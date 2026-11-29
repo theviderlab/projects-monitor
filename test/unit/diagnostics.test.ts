@@ -16,6 +16,7 @@ import {
   problemCount,
   queryPowerShell,
   SetupFacts,
+  windowsPowerShellEnv,
 } from '../../src/core/diagnostics';
 import { reporterInfo, settingsInfo } from '../../src/core/installer';
 import { installHooks } from '../../src/core/hooks';
@@ -230,4 +231,31 @@ test('queryPowerShell: real powershell.exe returns the policies and FullLanguage
   assert.ok('MachinePolicy' in info!.policies);
   assert.equal(info!.languageMode, 'FullLanguage');
   assert.match(info!.version ?? '', /^5\.1\./);
+});
+
+test('windowsPowerShellEnv: drops PSModulePath in any case and keeps the rest', () => {
+  const env = { PSModulePath: 'C:\\pwsh7', psmodulepath: 'x', Path: 'C:\\Windows', USERPROFILE: 'C:\\Users\\a' };
+  assert.deepEqual(windowsPowerShellEnv(env), { Path: 'C:\\Windows', USERPROFILE: 'C:\\Users\\a' });
+});
+
+test('queryPowerShell: a PowerShell 7 PSModulePath does not hide the policies', async (t) => {
+  if (process.platform !== 'win32') return t.skip('Windows only');
+  // A PowerShell 7-only copy of Microsoft.PowerShell.Security first in the path, as `pwsh` leaves it.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pm-ps7-'));
+  const mod = path.join(dir, 'Microsoft.PowerShell.Security');
+  fs.mkdirSync(mod);
+  fs.writeFileSync(
+    path.join(mod, 'Microsoft.PowerShell.Security.psd1'),
+    "@{ ModuleVersion = '7.0.0.0'; PowerShellVersion = '7.0'; CompatiblePSEditions = @('Core'); CmdletsToExport = 'Get-ExecutionPolicy' }",
+  );
+  const saved = process.env.PSModulePath;
+  process.env.PSModulePath = `${dir};${saved ?? ''}`;
+  try {
+    const info = await queryPowerShell();
+    assert.equal(info?.policies.Process, 'Bypass');
+  } finally {
+    if (saved === undefined) delete process.env.PSModulePath;
+    else process.env.PSModulePath = saved;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

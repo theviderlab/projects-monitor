@@ -80,13 +80,28 @@ export function parsePowerShellInfo(stdout: string): PowerShellInfo | null {
   return any ? info : null;
 }
 
+/**
+ * `env` without `PSModulePath`, so Windows PowerShell 5.1 builds its default. When VS Code is
+ * started from PowerShell 7 (`code .` in a `pwsh` terminal, or a GitHub Actions step), the
+ * inherited value lists PowerShell 7's modules first and 5.1 can't autoload
+ * `Microsoft.PowerShell.Security`: `Get-ExecutionPolicy` fails and the policies go missing.
+ * The reporter only uses core cmdlets, which 5.1 loads from `$PSHOME`, so the hooks don't need it.
+ */
+export function windowsPowerShellEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = {};
+  for (const [key, value] of Object.entries(env)) {
+    if (key.toLowerCase() !== 'psmodulepath') out[key] = value;
+  }
+  return out;
+}
+
 /** Runs `POWERSHELL_INFO_SCRIPT` with the same switches as the hook. null if it fails. */
 export function queryPowerShell(timeoutMs = 15_000): Promise<PowerShellInfo | null> {
   return new Promise((resolve) => {
     execFile(
       'powershell.exe',
       ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', POWERSHELL_INFO_SCRIPT],
-      { windowsHide: true, timeout: timeoutMs },
+      { windowsHide: true, timeout: timeoutMs, env: windowsPowerShellEnv(process.env) },
       (err, stdout) => resolve(err && !stdout ? null : parsePowerShellInfo(String(stdout))),
     );
   });
