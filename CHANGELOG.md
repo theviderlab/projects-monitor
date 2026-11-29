@@ -7,6 +7,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-11-29
+
 First public release.
 
 ### Added
@@ -28,3 +30,6 @@ First public release.
 - Hook setup: **Install or Update Hooks** with a confirmation that lists every change,
   **Uninstall Hooks**, a reporter self-test after installing, **Check Setup** diagnostics
   and a **Get Started** walkthrough. Uninstalling the extension removes the hooks.
+
+[Unreleased]: https://github.com/theviderlab/projects-monitor/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/theviderlab/projects-monitor/releases/tag/v0.1.0
