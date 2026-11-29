@@ -1,0 +1,201 @@
+# Release (D69): a pushed vX.Y.Z tag builds the two platform .vsix files once and sends those
+# same files to the Marketplace (Trusted Publishing, `vsce publish --oidc`), Open VSX
+# (trusted publishing, only while the OPENVSX_PUBLISH repository variable is `true`) and a
+# GitHub Release with the version's CHANGELOG section. No stored secrets.
+#
+# Run by hand with an existing tag to finish a release: if its GitHub Release already exists,
+# its .vsix files are reused instead of rebuilt (same bytes everywhere, D68), and the stores
+# skip a version they already have.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release (vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      reused: ${{ steps.existing.outputs.reused }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      - name: Resolve tag
+        id: tag
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag '$TAG' isn't vX.Y.Z (D65)"; exit 1
+          fi
+          version=$(node -p "require('./package.json').version")
+          if [[ "v$version" != "$TAG" ]]; then
+            echo "::error::package.json says $version but the tag is $TAG"; exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      # An existing GitHub Release means these files were already published somewhere:
+      # reuse them so every store gets the same bytes (D68).
+      - name: Look for an existing GitHub Release
+        id: existing
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            mkdir -p out
+            gh release download "$TAG" --pattern 'projects-monitor-win32-*.vsix' --dir out
+            echo "reused=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "reused=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.existing.outputs.reused != 'true'
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install devDependencies
+        if: steps.existing.outputs.reused != 'true'
+        run: npm ci
+
+      - name: Type-check
+        if: steps.existing.outputs.reused != 'true'
+        run: npx tsc -p . --noEmit
+
+      - name: Unit tests
+        if: steps.existing.outputs.reused != 'true'
+        run: npm test
+
+      - name: Reporter tests
+        if: steps.existing.outputs.reused != 'true'
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-reporter.ps1
+
+      - name: Package
+        if: steps.existing.outputs.reused != 'true'
+        run: npm run package
+
+      - name: Release notes
+        if: steps.existing.outputs.reused != 'true'
+        shell: bash
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: node scripts/release.js --notes "$TAG" > out/release-notes.md
+
+      - name: Check package contents
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-package.ps1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            out/*.vsix
+            out/release-notes.md
+          if-no-files-found: error
+
+  marketplace:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install devDependencies
+        run: npm ci
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: release
+          path: out
+
+      # Needs a Trusted Publishing policy on the theviderlab publisher for this repository
+      # and release.yml. vsce never falls back to a token.
+      - name: Publish to the Marketplace
+        run: npx vsce publish --oidc --skip-duplicate --packagePath out/*.vsix
+
+  openvsx:
+    needs: build
+    if: vars.OPENVSX_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install devDependencies
+        run: npm ci
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: release
+          path: out
+
+      # Needs a trusted publisher on open-vsx.org for this repository and release.yml.
+      - name: Publish to Open VSX
+        run: npx ovsx publish --trusted-publishing --skip-duplicate --packagePath out/*.vsix
+
+  github-release:
+    needs: [build, marketplace]
+    if: needs.build.outputs.reused != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: release
+          path: out
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          gh release create "$TAG" out/*.vsix \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$TAG" \
+            --notes-file out/release-notes.md \
+            --verify-tag \
+            --latest

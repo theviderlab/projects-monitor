@@ -3,7 +3,7 @@
 How Projects Monitor works today: the signals it takes from Claude Code, the state
 machine, the data and reporter contracts, the hook configuration, the extension, window
 navigation, edge cases and time tracking. The *why* behind each choice is in
-[`decisions.md`](decisions.md) (D1…D67); the spikes that validated the assumptions are in
+[`decisions.md`](decisions.md) (D1…D69); the spikes that validated the assumptions are in
 [`archive/spikes.md`](archive/spikes.md) (S1…S18).
 
 **Target platform:** Windows 10/11, desktop VS Code, local Claude Code.

@@ -50,7 +50,8 @@ Every push to `main` and every pull request runs
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on `windows-latest` (D66): the same
 type-check, unit tests and reporter tests as `make check`, then `make package`. It also
 checks that each `.vsix` contains only allowlisted files: if you add a file the extension
-needs at runtime, add it to the allowlist in that step. The two `.vsix` files are kept as
+needs at runtime, add it to the allowlist in
+[`scripts/check-package.ps1`](scripts/check-package.ps1). The two `.vsix` files are kept as
 the run's `vsix` artifact. Dependabot opens one grouped pull request a month for the
 devDependencies and another for the actions.
 
@@ -84,7 +85,8 @@ devDependencies and another for the actions.
 - `src/*.ts`: integration with the VS Code API (tree, status bar, notifications, window
   registry, commands).
 - `scripts/reporter.ps1`: the reporter the hooks run. `scripts/alert.ps1`: toast and
-  sound. `scripts/test-reporter.ps1`: the reporter tests.
+  sound. `scripts/test-reporter.ps1`: the reporter tests. `scripts/check-package.ps1`:
+  the `.vsix` contents allowlist (CI and release).
 - `scripts/time-check.js`, `scripts/install-dev-hooks.js`, `scripts/clean-test.js`,
   `scripts/demo-scenario.js`, `scripts/release.js`: development tools; not packaged.
 - `test/unit/*.test.ts`: unit tests (compiled to `out/test/unit/`).
@@ -138,7 +140,7 @@ With a clean working tree on `main`:
 ```sh
 make release DRY=1          # preview the new version and CHANGELOG.md
 make release                # patch; or PART=minor, PART=major, VERSION=X.Y.Z
-git push --follow-tags      # publishes (once the release workflow exists, roadmap step 10)
+git push --follow-tags      # publishes: the tag runs the release workflow
 ```
 
 `make release` bumps `package.json` and `package-lock.json`, moves the `[Unreleased]`
@@ -147,6 +149,14 @@ notes to a `## [X.Y.Z] - YYYY-MM-DD` section, updates the compare links, commits
 stops if the tree is dirty, `[Unreleased]` is empty or the tag already exists. The first
 release is `make release VERSION=0.1.0` (the version `package.json` already has).
 `make release-notes VERSION=X.Y.Z` prints a version's section (the GitHub Release body).
+
+Pushing the tag runs [`.github/workflows/release.yml`](.github/workflows/release.yml)
+(D69): it checks that the tag matches `package.json`, runs the CI checks, packages both
+`.vsix` files once and publishes those same files to the Marketplace and Open VSX
+(trusted publishing, no stored secrets), then creates the GitHub Release with the
+CHANGELOG section. If a step fails, fix the cause and run the workflow by hand
+(*Actions → Release → Run workflow*) with the same tag: it reuses the Release's files if
+it already exists, and the stores skip a version they already have.
 
 ## Decisions
 

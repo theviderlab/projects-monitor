@@ -5,6 +5,7 @@ test/**
 out/test/**
 docs/**
 scripts/test-reporter.ps1
+scripts/check-package.ps1
 scripts/install-dev-hooks.js
 scripts/time-check.js
 scripts/clean-test.js

@@ -9,7 +9,7 @@ bar, notifications, toasts) and tracks time per project.
 - What it does, for users: [README.md](README.md)
 - Current design (signals, state machine, contracts, extension, time tracking):
   [docs/architecture.md](docs/architecture.md)
-- Decisions D1…D68: [docs/decisions.md](docs/decisions.md)
+- Decisions D1…D69: [docs/decisions.md](docs/decisions.md)
 - Pending Phase 6 steps (publishing): [docs/roadmap.md](docs/roadmap.md)
 - Commands, layout and conventions, in full: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Spike results (archived): [docs/archive/spikes.md](docs/archive/spikes.md)
@@ -58,6 +58,7 @@ From a Claude session:
 - `scripts/time-check.js`, `scripts/install-dev-hooks.js`, `scripts/clean-test.js`,
   `scripts/demo-scenario.js`, `scripts/release.js`: development tools (`make time-check`,
   `make dev-hooks`, `make clean-test`, `make demo`, `make release`); not packaged.
+  `scripts/check-package.ps1`: the `.vsix` allowlist that CI and the release workflow run.
 - `test/unit/*.test.ts`: unit tests (compiled to `out/test/unit/`).
 - `test/fixtures/`: sample hook events and session files.
 

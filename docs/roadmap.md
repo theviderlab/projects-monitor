@@ -47,13 +47,18 @@ in GitHub issues. Every step that contradicts or adds a decision updates
       (2026-11-29).
    6. Open VSX: no personal tokens any more; waiting for the namespace claim
       ([EclipseFdn/open-vsx.org#16474](https://github.com/EclipseFdn/open-vsx.org/issues/16474)),
-      then publish the same `0.1.0` files by whatever path Open VSX offers (trusted
-      publishing may come with step 10).
-10. **Automated release:** a `v*` tag triggers a workflow that builds the per-platform
-    `.vsix` files, creates the GitHub Release with the CHANGELOG section and publishes to
-    the Marketplace with Trusted Publishing (`vsce publish --oidc`, a policy on the
-    publisher for this repository and workflow, no stored secret) and to Open VSX
-    (`OVSX_PAT`, or Open VSX trusted publishing if it is available by then).
+      then publish the same `0.1.0` files with the release workflow (step 10.3).
+10. **Automated release (D69):**
+    1. Done: `.github/workflows/release.yml` (2026-11-29): a `v*` tag builds both `.vsix`
+       files once and publishes them to the Marketplace (`vsce publish --oidc`), Open VSX
+       (`ovsx publish --trusted-publishing`, behind the `OPENVSX_PUBLISH` variable) and a
+       GitHub Release; run by hand with an existing tag, it reuses that Release's files.
+    2. Marketplace publisher `theviderlab` → **Trusted Publishing**: a policy for
+       `theviderlab/projects-monitor` and `release.yml`.
+    3. Once the Open VSX namespace is verified (step 9.6): a trusted publisher on
+       open-vsx.org for the same repository and workflow, the repository variable
+       `OPENVSX_PUBLISH=true`, and a manual run with `v0.1.0`.
+    4. The next version's tag checks acceptance criterion 4.
 
 ## Acceptance criteria
 
