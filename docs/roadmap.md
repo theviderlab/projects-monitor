@@ -53,8 +53,10 @@ in GitHub issues. Every step that contradicts or adds a decision updates
        files once and publishes them to the Marketplace (`vsce publish --oidc`), Open VSX
        (`ovsx publish --trusted-publishing`, behind the `OPENVSX_PUBLISH` variable) and a
        GitHub Release; run by hand with an existing tag, it reuses that Release's files.
-    2. Marketplace publisher `theviderlab` → **Trusted Publishing**: a policy for
-       `theviderlab/projects-monitor` and `release.yml`.
+    2. Done: Marketplace publisher `theviderlab` → **Trusted Publishing**: a policy for
+       `theviderlab/projects-monitor` and `release.yml`, without environment
+       (2026-11-29). A manual run with `v0.1.0` reused the Release's files and
+       `vsce publish --oidc` skipped the published version without errors.
     3. Once the Open VSX namespace is verified (step 9.6): a trusted publisher on
        open-vsx.org for the same repository and workflow, the repository variable
        `OPENVSX_PUBLISH=true`, and a manual run with `v0.1.0`.
