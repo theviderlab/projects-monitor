@@ -36,17 +36,18 @@ in GitHub issues. Every step that contradicts or adds a decision updates
 
 9. **First release, by hand (D68):** no Azure DevOps token (global PATs are retired on
    2026-12-01). In order:
-   1. Accounts: publisher `theviderlab` on the Marketplace management page; Eclipse
-      account linked to GitHub, Open VSX Publisher Agreement and an Open VSX token.
-   2. `make check`, `make release DRY=1`, `make release VERSION=0.1.0` (local commit and
-      tag), `make package`.
-   3. Marketplace: upload both `.vsix` files on the management page (fallback: `az login`
-      + `vsce publish --azure-credential --packagePath …`).
-   4. Open VSX: `ovsx create-namespace theviderlab`, `ovsx publish` of each `.vsix`; open
-      the namespace claim issue in `EclipseFdn/open-vsx.org`.
-   5. `git push --follow-tags`; GitHub Release `v0.1.0` with `make release-notes` and both
+   1. Done: publisher `theviderlab` on the Marketplace; Eclipse account linked to GitHub
+      and the Open VSX Publisher Agreement.
+   2. Done: `make release VERSION=0.1.0` (commit and tag) and `make package`.
+   3. Done: both `.vsix` files uploaded on the Marketplace management page, validated
+      and public (2026-11-29).
+   4. `git push --follow-tags`; GitHub Release `v0.1.0` with `make release-notes` and both
       `.vsix` files.
-   6. Check acceptance criteria 1, 2 and 5 with the Marketplace build.
+   5. Check acceptance criteria 1, 2 and 5 with the Marketplace build.
+   6. Open VSX: no personal tokens any more; waiting for the namespace claim
+      ([EclipseFdn/open-vsx.org#16474](https://github.com/EclipseFdn/open-vsx.org/issues/16474)),
+      then publish the same `0.1.0` files by whatever path Open VSX offers (trusted
+      publishing may come with step 10).
 10. **Automated release:** a `v*` tag triggers a workflow that builds the per-platform
     `.vsix` files, creates the GitHub Release with the CHANGELOG section and publishes to
     the Marketplace with Trusted Publishing (`vsce publish --oidc`, a policy on the
