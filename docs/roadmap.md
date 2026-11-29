@@ -24,17 +24,16 @@ in GitHub issues. Every step that contradicts or adds a decision updates
    *Releasing*). The `v0.1.0` tag is created in the public repository (step 8), with
    `make release VERSION=0.1.0` right before step 9.
 7. **CI** (2026-11-29, D66): `.github/workflows/ci.yml` (types, unit and reporter tests,
-   packaging, `.vsix` contents check, artifact) and `.github/dependabot.yml`. This
-   repository has no remote: the first real run is the first push of step 8.
+   packaging, `.vsix` contents check, artifact) and `.github/dependabot.yml`. The first
+   run (step 8) found a Check Setup bug with an inherited `PSModulePath` (D62).
+8. **Public repository** (2026-11-29, D67):
+   [github.com/theviderlab/projects-monitor](https://github.com/theviderlab/projects-monitor),
+   from a single initial commit; `SECURITY.md`, issue forms, ruleset on `main`, secret
+   scanning with push protection, Dependabot alerts and private vulnerability reporting.
+   The private history is archived outside the project.
 
 ## Pending
 
-8. **Public repository** (D67). Done: `SECURITY.md`, the *Bug report* and *Feature
-   request* issue forms and `config.yml`. Left: move this `.git` to a backup outside the
-   project, `git init` with the noreply email, one initial commit with the clean tree;
-   create `theviderlab/projects-monitor` as private, push, set description, topics,
-   ruleset, security features and features off; check the first CI run and the contents
-   on the web, then make it public and turn on private vulnerability reporting.
 9. **First release, by hand:** publisher registration and Azure DevOps token, Open VSX
    namespace, `vsce publish` and `ovsx publish` of `0.1.0`, and a GitHub Release with the
    `.vsix` files.
