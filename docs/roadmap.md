@@ -41,9 +41,10 @@ in GitHub issues. Every step that contradicts or adds a decision updates
    2. Done: `make release VERSION=0.1.0` (commit and tag) and `make package`.
    3. Done: both `.vsix` files uploaded on the Marketplace management page, validated
       and public (2026-11-29).
-   4. `git push --follow-tags`; GitHub Release `v0.1.0` with `make release-notes` and both
-      `.vsix` files.
-   5. Check acceptance criteria 1, 2 and 5 with the Marketplace build.
+   4. Done: `git push --follow-tags`; GitHub Release `v0.1.0` with `make release-notes`
+      and both `.vsix` files (2026-11-29).
+   5. Done: acceptance criteria 1, 2 and 5 checked with the Marketplace build
+      (2026-11-29).
    6. Open VSX: no personal tokens any more; waiting for the namespace claim
       ([EclipseFdn/open-vsx.org#16474](https://github.com/EclipseFdn/open-vsx.org/issues/16474)),
       then publish the same `0.1.0` files by whatever path Open VSX offers (trusted
