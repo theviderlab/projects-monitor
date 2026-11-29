@@ -18,6 +18,7 @@
     "url": "https://github.com/theviderlab/projects-monitor/issues"
   },
   "homepage": "https://github.com/theviderlab/projects-monitor#readme",
+  "qna": false,
   "keywords": [
     "claude",
     "claude code",
@@ -611,6 +612,7 @@
     "@types/node": "^24.19.4",
     "@types/vscode": "1.90.0",
     "@vscode/vsce": "^4.1.1",
+    "ovsx": "^1.4.0",
     "typescript": "~7.0.2"
   },
   "allowScripts": {

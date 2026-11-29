@@ -34,12 +34,24 @@ in GitHub issues. Every step that contradicts or adds a decision updates
 
 ## Pending
 
-9. **First release, by hand:** publisher registration and Azure DevOps token, Open VSX
-   namespace, `vsce publish` and `ovsx publish` of `0.1.0`, and a GitHub Release with the
-   `.vsix` files.
+9. **First release, by hand (D68):** no Azure DevOps token (global PATs are retired on
+   2026-12-01). In order:
+   1. Accounts: publisher `theviderlab` on the Marketplace management page; Eclipse
+      account linked to GitHub, Open VSX Publisher Agreement and an Open VSX token.
+   2. `make check`, `make release DRY=1`, `make release VERSION=0.1.0` (local commit and
+      tag), `make package`.
+   3. Marketplace: upload both `.vsix` files on the management page (fallback: `az login`
+      + `vsce publish --azure-credential --packagePath …`).
+   4. Open VSX: `ovsx create-namespace theviderlab`, `ovsx publish` of each `.vsix`; open
+      the namespace claim issue in `EclipseFdn/open-vsx.org`.
+   5. `git push --follow-tags`; GitHub Release `v0.1.0` with `make release-notes` and both
+      `.vsix` files.
+   6. Check acceptance criteria 1, 2 and 5 with the Marketplace build.
 10. **Automated release:** a `v*` tag triggers a workflow that builds the per-platform
     `.vsix` files, creates the GitHub Release with the CHANGELOG section and publishes to
-    the Marketplace (`VSCE_PAT`) and Open VSX (`OVSX_PAT`).
+    the Marketplace with Trusted Publishing (`vsce publish --oidc`, a policy on the
+    publisher for this repository and workflow, no stored secret) and to Open VSX
+    (`OVSX_PAT`, or Open VSX trusted publishing if it is available by then).
 
 ## Acceptance criteria
 

@@ -98,8 +98,9 @@ devDependencies and another for the actions.
 - **Language:** everything in English (D59): UI, states, JSON keys, commits, comments,
   tests and documentation.
 - **No runtime dependencies.** `dependencies` stays empty. The only devDependencies
-  allowed are `typescript`, `@types/*`, `@vscode/vsce` (packaging) and
-  `@vscode/test-electron` (integration tests). No Pester, mocha or bundlers: unit tests
+  allowed are `typescript`, `@types/*`, `@vscode/vsce` (packaging and Marketplace
+  publishing), `ovsx` (Open VSX publishing) and `@vscode/test-electron` (integration
+  tests). No Pester, mocha or bundlers: unit tests
   use `node:test` and the reporter tests are a script of our own.
 - **No network:** no telemetry, no HTTP, no external calls. Everything is local.
 - **Never store the text of the user's prompts**, not in the state, the time logs or the
@@ -137,7 +138,7 @@ With a clean working tree on `main`:
 ```sh
 make release DRY=1          # preview the new version and CHANGELOG.md
 make release                # patch; or PART=minor, PART=major, VERSION=X.Y.Z
-git push --follow-tags      # publishes
+git push --follow-tags      # publishes (once the release workflow exists, roadmap step 10)
 ```
 
 `make release` bumps `package.json` and `package-lock.json`, moves the `[Unreleased]`

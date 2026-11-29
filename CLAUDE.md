@@ -9,7 +9,7 @@ bar, notifications, toasts) and tracks time per project.
 - What it does, for users: [README.md](README.md)
 - Current design (signals, state machine, contracts, extension, time tracking):
   [docs/architecture.md](docs/architecture.md)
-- Decisions D1…D67: [docs/decisions.md](docs/decisions.md)
+- Decisions D1…D68: [docs/decisions.md](docs/decisions.md)
 - Pending Phase 6 steps (publishing): [docs/roadmap.md](docs/roadmap.md)
 - Commands, layout and conventions, in full: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Spike results (archived): [docs/archive/spikes.md](docs/archive/spikes.md)
