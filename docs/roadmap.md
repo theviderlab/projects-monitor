@@ -45,9 +45,11 @@ in GitHub issues. Every step that contradicts or adds a decision updates
       and both `.vsix` files (2026-11-29).
    5. Done: acceptance criteria 1, 2 and 5 checked with the Marketplace build
       (2026-11-29).
-   6. Open VSX: no personal tokens any more; waiting for the namespace claim
-      ([EclipseFdn/open-vsx.org#16474](https://github.com/EclipseFdn/open-vsx.org/issues/16474)),
-      then publish the same `0.1.0` files with the release workflow (step 10.3).
+   6. Open VSX: namespace verified
+      ([EclipseFdn/open-vsx.org#16474](https://github.com/EclipseFdn/open-vsx.org/issues/16474),
+      2026-11-30). Done: the Release's `0.1.0` files published with `ovsx publish` and a
+      one-off access token, since deleted (2026-11-30). After Open VSX's review both
+      targets are public, and their downloads match the Release's SHA-256.
 10. **Automated release (D69):**
     1. Done: `.github/workflows/release.yml` (2026-11-29): a `v*` tag builds both `.vsix`
        files once and publishes them to the Marketplace (`vsce publish --oidc`), Open VSX
@@ -57,9 +59,11 @@ in GitHub issues. Every step that contradicts or adds a decision updates
        `theviderlab/projects-monitor` and `release.yml`, without environment
        (2026-11-29). A manual run with `v0.1.0` reused the Release's files and
        `vsce publish --oidc` skipped the published version without errors.
-    3. Once the Open VSX namespace is verified (step 9.6): a trusted publisher on
-       open-vsx.org for the same repository and workflow, the repository variable
-       `OPENVSX_PUBLISH=true`, and a manual run with `v0.1.0`.
+    3. Done: trusted publisher on open-vsx.org for `theviderlab/projects-monitor` and
+       `release.yml`, without environment, and the repository variable
+       `OPENVSX_PUBLISH=true` (2026-11-30). Open VSX only accepts a trusted publisher
+       for an extension that already has a version, hence the manual first publish
+       (step 9.6).
     4. The next version's tag checks acceptance criterion 4.
 
 ## Acceptance criteria
