@@ -37,9 +37,14 @@ const LINK_DEFS = /^\[[^\]]+\]:\s/m;
 
 /** The text of the `## [heading]` section, without its heading line; null if missing. */
 function findSection(text: string, heading: string): { start: number; bodyStart: number; end: number } | null {
-  const re = heading === 'Unreleased'
-    ? UNRELEASED
-    : new RegExp(`^## \\[${heading.replace(/\./g, '\\.')}\\][^\\r\\n]*$`, 'm');
+  let re = UNRELEASED;
+  if (heading !== 'Unreleased') {
+    // Only a validated X.Y.Z reaches the RegExp (CodeQL js/regex-injection): its parts
+    // are digits, so nothing in them needs escaping.
+    const p = parseVersion(heading);
+    if (!p) return null;
+    re = new RegExp(`^## \\[${p.join('\\.')}\\][^\\r\\n]*$`, 'm');
+  }
   const m = re.exec(text);
   if (!m) return null;
   const bodyStart = m.index + m[0].length;

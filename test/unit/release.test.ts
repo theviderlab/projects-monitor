@@ -63,6 +63,13 @@ test('refuses an empty or missing Unreleased, a repeated version and bad input',
   assert.throws(() => releaseChangelog(again, '0.2.0', '2/12/2026', REPO), /Invalid date/);
 });
 
+test('changelogSection returns null for a heading that is not X.Y.Z', () => {
+  const text = `${HEADER}## [Unreleased]\n\n- One.\n\n## [0.1.0] - 2026-01-01\n\n- Zero.\n`;
+  assert.equal(changelogSection(text, '0.1.*'), null);
+  assert.equal(changelogSection(text, '(a+)+$'), null);
+  assert.equal(changelogSection(text, '0.1.0-beta'), null);
+});
+
 test('changelogSection returns null for an unknown version', () => {
   assert.equal(changelogSection(`${HEADER}## [Unreleased]\n\n- One.\n`, '9.9.9'), null);
 });
